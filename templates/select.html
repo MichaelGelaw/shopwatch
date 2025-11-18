@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>ShopWatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Toastify -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+</head>
+
+<body>
+    <header>
+        <h1>ShopWatch</h1>
+        <input type="text" id="searchBar" placeholder="Search products...">
+        <select id="categoryFilter" class="category-filter">
+            <option value="">All Categories</option>
+            <option value="electronics">Electronics</option>
+            <option value="jewelery">Jewelery</option>
+            <option value="men's clothing">Men's Clothing</option>
+            <option value="women's clothing">Women's Clothing</option>
+        </select>
+    </header>
+
+    <form id="productForm" method="POST" action="{{ url_for('update_watchlist') }}">
+        <div class="product-grid">
+            {% for p in products %}
+            <div class="card" data-name="{{ p['title']|lower }}" data-category="{{ p['category'] }}"
+                data-rating="{{ p['rating']['rate'] }}">
+                <div class="card-left">
+                    <img src="{{ p['image'] }}" alt="{{ p['title'] }}">
+                </div>
+
+                <div class="card-right">
+                    <h3 class="title">
+                        {{ p['title'] }}
+                    </h3>
+
+                    <p class="desc">
+                        <span class="desc-short">
+                            {{ p['description'][:110] }}{% if p['description']|length > 110 %}...{% endif %}
+                        </span>
+                        <span class="desc-full" style="display:none;">{{ p['description'] }}</span>
+                        {% if p['description']|length > 110 %}
+                        <button type="button" class="more-btn">More</button>
+                        {% endif %}
+                    </p>
+
+                    <div class="meta">
+                        <p class="price">${{ "%.2f"|format(p['price']) }}</p>
+
+                        <div class="rating-block">
+                            <span class="rating">★★★★★</span>
+                            <div class="rating-text">
+                                <span class="rate">{{ "%.1f"|format(p['rating']['rate']) }}</span>
+                                <span class="count">({{ p['rating']['count'] }})</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="watch-btn" data-product-id="{{ p['id'] }}" {% if p.id|string in
+                        selected_ids %}data-added="true" {% else %}data-added="false" {% endif %}>
+                        {% if p.id|string in selected_ids %}Added{% else %}Add to Watchlist{% endif %}
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </form>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

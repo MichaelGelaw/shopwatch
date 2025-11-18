@@ -1,0 +1,214 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+    <!-- CSS here because we are using jinja2 without flask -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2d2f33;
+            padding: 24px 28px;
+            border-bottom: 2px solid #333333;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 8px;
+            color: #ffffff;
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .content {
+            padding: 28px;
+        }
+
+        .alert-count {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            border-radius: 2px;
+        }
+
+        .alert-count-text {
+            font-size: 14px;
+            color: #333333;
+            font-weight: 600;
+        }
+
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .alert-item {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-left: 3px solid #666666;
+            padding: 18px;
+            border-radius: 2px;
+        }
+
+        .alert-item.price-change {
+            border-left-color: #333333;
+        }
+
+        .alert-item.availability-change {
+            border-left-color: #333333;
+        }
+
+        .alert-text {
+            font-size: 14px;
+            color: #333333;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .alert-type {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 8px;
+            margin-bottom: 10px;
+            color: #666666;
+            border: 1px solid #d0d0d0;
+            background: #f8f8f8;
+        }
+
+        .alert-type.price {
+            background: #f8f8f8;
+            color: #333333;
+            border-color: #d0d0d0;
+        }
+
+        .alert-type.availability {
+            background: #f8f8f8;
+            color: #333333;
+            border-color: #d0d0d0;
+        }
+
+        .footer {
+            padding: 20px 28px;
+            font-size: 11px;
+            color: #666666;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+            text-align: center;
+        }
+
+        .footer-text {
+            margin: 0 0 6px;
+        }
+
+        .footer-brand {
+            color: #333333;
+            font-weight: 600;
+        }
+
+        .generated-time {
+            color: #999999;
+            font-size: 10px;
+        }
+
+        @media only screen and (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .header {
+                padding: 24px 20px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .alert-item {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="email-container">
+        <div class="card">
+            <div class="header">
+                <div class="logo">ShopWatch</div>
+                <p class="title">{{ subject }}</p>
+                <p class="meta">{{ generated }}</p>
+            </div>
+            <div class="content">
+                <div class="alert-count">
+                    <span class="alert-count-text">{{ alerts|length }} change(s) detected</span>
+                </div>
+                <div class="alerts-list">
+                    {% for a in alerts %}
+                    <div
+                        class="alert-item {% if 'Price change' in a %}price-change{% elif 'Availability change' in a %}availability-change{% endif %}">
+                        {% if 'Price change' in a %}
+                        <span class="alert-type price">Price Alert</span>
+                        {% elif 'Availability change' in a %}
+                        <span class="alert-type availability">Availability Alert</span>
+                        {% endif %}
+                        <p class="alert-text">{{ a }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="footer">
+                <p class="footer-text">This is an automated notification from <span
+                        class="footer-brand">ShopWatch</span></p>
+                <p class="generated-time">Generated at {{ generated }}</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
